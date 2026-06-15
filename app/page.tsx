@@ -113,8 +113,8 @@ export default function Home() {
       popular: false,
       buttonText: 'Get Started Free',
       buttonStyle: 'border',
-      monthlyTokens: '10,000 tokens/month',
-      annualTokens: '120,000 tokens/year',
+      monthlyTokens: '20,000 tokens/month',
+      annualTokens: '140,000 tokens/year',
       monthlyMessages: '10 messages/day',
       annualMessages: '120 messages/year',
       features: [
@@ -134,8 +134,8 @@ export default function Home() {
       popular: true,
       buttonText: 'Upgrade to Plus',
       buttonStyle: 'primary',
-      monthlyTokens: '60,000 tokens/month',
-      annualTokens: '200,000 tokens/year',
+      monthlyTokens: '80,000 tokens/month',
+      annualTokens: '220,000 tokens/year',
       monthlyMessages: 'Unlimited messages',
       annualMessages: 'Unlimited messages',
       features: [
@@ -156,8 +156,8 @@ export default function Home() {
       popular: false,
       buttonText: 'Upgrade to Max',
       buttonStyle: 'outline',
-      monthlyTokens: '100,000 tokens/month',
-      annualTokens: '1,200,000 tokens/year',
+      monthlyTokens: '120,000 tokens/month',
+      annualTokens: '1,400,000 tokens/year',
       monthlyMessages: 'Unlimited messages',
       annualMessages: 'Unlimited messages',
       features: [
@@ -460,12 +460,12 @@ export default function Home() {
           <div className="bg-gray-100 dark:bg-zinc-800 rounded-2xl p-1 flex items-center">
             <button
               onClick={() => setIsAnnual(false)}
-              className={`px-6 py-2 rounded-xl text-sm font-medium transition-all ${!isAnnual ? 'bg-white dark:bg-zinc-900 shadow' : 'text-gray-500'}`}>
+              className={`px-6 py-2 rounded-xl cursor-pointer text-sm font-medium transition-all ${!isAnnual ? 'bg-white dark:bg-zinc-900 shadow' : 'text-gray-500'}`}>
               Monthly
             </button>
             <button
               onClick={() => setIsAnnual(true)}
-              className={`px-6 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 ${isAnnual ? 'bg-white dark:bg-zinc-900 shadow' : 'text-gray-500'}`}>
+              className={`px-6 py-2 rounded-xl text-sm cursor-pointer font-medium transition-all flex items-center gap-2 ${isAnnual ? 'bg-white dark:bg-zinc-900 shadow' : 'text-gray-500'}`}>
               Annual
             </button>
           </div>
@@ -522,7 +522,7 @@ export default function Home() {
 
               <button
                 onClick={() => router.push('signup')}
-                className={`w-full py-4 rounded-2xl font-semibold text-lg transition-all ${
+                className={`w-full py-4 rounded-2xl cursor-pointer font-semibold text-lg transition-all ${
                   plan.buttonStyle === 'primary'
                     ? 'bg-gradient-to-r from-purple-600 to-blue-600 text-white hover:scale-105'
                     : plan.buttonStyle === 'outline'

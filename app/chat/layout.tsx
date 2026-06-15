@@ -12,6 +12,8 @@ import { MessageSquare, X, Code2 } from 'lucide-react';
 import { HiMenu } from 'react-icons/hi';
 import logo from '../../assest/logo.webp';
 
+const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+
 interface ChatHistory {
   _id: string;
   firstMessage: string;
@@ -26,7 +28,9 @@ export default function ChatLayout({
 }) {
   const [chatHistory, setChatHistory] = useState<ChatHistory[]>([]);
   const [user, setUser] = useState<any>(null);
+  const [tokenBalance, setTokenBalance] = useState<number | null>(null); // ✅ token balance
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
   const router = useRouter();
   const pathname = usePathname();
 
@@ -47,37 +51,64 @@ export default function ChatLayout({
     setIsMobileMenuOpen(false);
   };
 
+  // ✅ Chat history fetch
+  const fetchChatHistory = async (token: string) => {
+    try {
+      const res = await fetch(`${API}/api/chat/chats`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (Array.isArray(data)) setChatHistory(data);
+    } catch {
+      setChatHistory([]);
+    }
+  };
+
+  // ✅ Token balance fetch
+  const fetchTokenBalance = async (token: string) => {
+    try {
+      const res = await fetch(`${API}/api/payment/my-status`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (data.success) {
+        setTokenBalance(data.tokenBalance?.tokens ?? null);
+      }
+    } catch {
+      // ignore
+    }
+  };
+
   useEffect(() => {
     const token = localStorage.getItem('token');
+    const userData = localStorage.getItem('user');
+
     if (!token) {
       router.push('/login');
       return;
     }
 
-    const userData = localStorage.getItem('user');
     if (userData) {
       try {
         setUser(JSON.parse(userData));
-      } catch (e) {}
+      } catch {}
     }
 
-    const fetchChatHistory = () => {
-      fetch('http://localhost:5000/api/chat/chats', {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-        .then((res) => res.json())
-        .then((data) => Array.isArray(data) && setChatHistory(data))
-        .catch(() => setChatHistory([]));
-    };
+    fetchChatHistory(token);
+    fetchTokenBalance(token);
 
-    fetchChatHistory();
-    const interval = setInterval(fetchChatHistory, 3000);
+    // ✅ Har 5 sec mein refresh
+    const interval = setInterval(() => {
+      fetchChatHistory(token);
+      fetchTokenBalance(token);
+    }, 5000);
+
     return () => clearInterval(interval);
   }, [router]);
 
   return (
     <div className="h-screen flex overflow-hidden">
-      {/* Sidebar */}
+      {/* ── SIDEBAR ──────────────────────────────────── */}
       <div
         className={`fixed md:static inset-y-0 left-0 z-50 w-64 bg-[#f8f8f8] rounded-r-3xl border-gray-200 flex flex-col h-full shadow-xl md:shadow-sm transition-transform duration-300 ${
           isMobileMenuOpen
@@ -101,7 +132,7 @@ export default function ChatLayout({
           </button>
         </div>
 
-        {/* New Chat Button */}
+        {/* New Chat */}
         <div className="px-4 mb-1">
           <button
             onClick={handleCreateNewChat}
@@ -114,22 +145,35 @@ export default function ChatLayout({
         {/* Menu Items */}
         <div className="px-4 space-y-0.5">
           <div className="flex items-center gap-3 px-4 py-2 text-gray-500 hover:bg-gray-100 rounded-2xl cursor-pointer text-[13px]">
-            <RiSearch2Line size={20} />
-            Search chats
+            <RiSearch2Line size={20} /> Search chats
           </div>
-          <div className="flex items-center gap-3 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-2xl transition-all font-semibold text-[13px] cursor-pointer">
-            <RiRobot2Line size={20} />
-            Agents
+          <div className="flex items-center gap-3 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-2xl font-semibold text-[13px] cursor-pointer">
+            <RiRobot2Line size={20} /> Agents
           </div>
-          <div className="flex items-center gap-3 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-2xl transition-all font-semibold text-[13px] cursor-pointer">
-            <PiBrainBold size={20} />
-            AI Models
+          <div className="flex items-center gap-3 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-2xl font-semibold text-[13px] cursor-pointer">
+            <PiBrainBold size={20} /> AI Models
           </div>
-          <div className="flex items-center gap-3 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-2xl transition-all font-semibold text-[13px] cursor-pointer">
-            <Code2 size={20} />
-            Developer API
+          <div className="flex items-center gap-3 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-2xl font-semibold text-[13px] cursor-pointer">
+            <Code2 size={20} /> Developer API
           </div>
         </div>
+
+        {/* ✅ Token Balance */}
+        {tokenBalance !== null && (
+          <div className="mx-4 mt-3 bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-100 rounded-2xl px-4 py-3">
+            <p className="text-xs text-gray-500 mb-1">Available Tokens</p>
+            <p className="text-lg font-bold text-purple-700">
+              {tokenBalance.toLocaleString()}
+            </p>
+            {tokenBalance < 1000 && (
+              <button
+                onClick={() => router.push('/pricing')}
+                className="mt-2 w-full text-xs bg-purple-600 text-white py-1.5 rounded-xl hover:bg-purple-700 transition-colors">
+                Buy More Tokens
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Chat History */}
         <div className="flex-1 overflow-hidden mt-4 flex flex-col">
@@ -139,8 +183,7 @@ export default function ChatLayout({
                 PROJECTS
               </div>
               <div className="flex items-center gap-3 px-4 py-2.5 text-gray-700 hover:bg-gray-100 rounded-2xl cursor-pointer text-[13px]">
-                <FiFolderPlus size={18} />
-                New Project
+                <FiFolderPlus size={18} /> New Project
               </div>
             </div>
 
@@ -213,9 +256,8 @@ export default function ChatLayout({
         </div>
       </div>
 
-      {/* Main Content */}
+      {/* ── MAIN CONTENT ─────────────────────────────── */}
       <div className="flex-1 flex flex-col h-full overflow-hidden relative">
-        {/* Mobile Top Bar */}
         <div className="md:hidden bg-white border-b px-4 py-3 flex items-center gap-3 z-40">
           <button
             onClick={() => setIsMobileMenuOpen(true)}
@@ -227,8 +269,6 @@ export default function ChatLayout({
             <span className="font-bold text-sm">Bineric</span>
           </div>
         </div>
-
-        {/* Page Content */}
         <div className="flex-1 overflow-hidden relative">{children}</div>
       </div>
     </div>
